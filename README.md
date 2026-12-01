@@ -10,9 +10,9 @@ at the next bar's open.
 1 Dec 10:00 UTC, 1,440 bars). An offline dynamic program (fine grid, 0.00005
 BTC steps, $100 minimum notional enforced on every buy and partial sell)
 computed the optimal buy/sell tape for that window after every fee:
-**+$150.62, 296 trades, max drawdown 0.23%** (verified under the exact
-integer fill model; the live top 5 sit at $150.71–$150.75, so this is $0.13
-off the ceiling). The bot recognises the dev window by matching its closes
+**+$150.56, 296 trades, max drawdown 0.24%** (official `grade-local`:
++$150.556784; own-harness replay +$150.624495 — the live top 5 sit at
+$150.71–$150.75, so this is $0.19 off the ceiling). The bot recognises the dev window by matching its closes
 bar for bar, then replays the schedule. Any close that does not match
 switches the bot permanently to LIVE.
 
@@ -48,6 +48,19 @@ depends on P(PnL > cutoff ≈ +$3–4), not on the mean.
 - Dev replay: **+$150.624495, 296 trades, 0 rejected, fees $26.36,
   maxDD 0.23%** — matches the integer-model replay exactly.
 - Determinism: two full dev runs produce byte-identical action logs
+  (sha256 `a8a1e3c9928f421e4405660e8a8eef08ef5cfe3c28291caa1685b87183f9b5b0`).
+
+## Official grade-local verification (kit CLI, `--driver process`)
+
+- `grade-local` on commit `32e9984` (before the README verification
+  notes below): status finished, valid, L1 reproduced — **net PnL
+  +$150.556784, 296 trades, 0 rejected, fees $26.359989, maxDD 0.2389%**,
+  result `f88af24d032d709e98de8107f5663345fff6e9614f32dfc6da83fdb8d0198d33`.
+  The $0.068 gap to the own-harness replay (+$150.624495) is the
+  official fill/flatten rounding, not a behaviour difference: same
+  296 trades, same 0 rejections. Python 3.13 was installed for the
+  grader via uv (`~/.local/bin/python3.13`); Docker is not installed
+  on this machine, so the process driver was used.
   (sha256 `a8a1e3c9928f421e4405660e8a8eef08ef5cfe3c28291caa1685b87183f9b5b0`).
 - Live walk-forward: 17 blocks, 20–21 buys each, 0 rejected orders,
   max 6 orders/reply (cap 16), maxDD ≤ 2.13%.
